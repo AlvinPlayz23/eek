@@ -3,6 +3,7 @@ import {
   saveWorkingMessage,
   takeWorkingMessage,
 } from "../db/chat.js";
+import { appendChatMessage } from "../db/chat-messages.js";
 import type { Platform } from "../db/schema.js";
 import { log } from "../log.js";
 import { splitMessage } from "./channel-messages.js";
@@ -117,6 +118,53 @@ export const CHANNELS: Record<Platform, Channel> = {
         // Cosmetic: a failed typing bubble must not fail the turn
         log.warn("Typing indicator failed", {
           "channel.platform": "linq",
+          "error.name": error instanceof Error ? error.name : "unknown",
+        });
+      }
+    },
+  },
+  // The dashboard's own chat. Replies are rows the client polls for; the chat id is the Clerk user
+  // id, so one conversation follows the user across browsers
+  web: {
+    platformName: "Web",
+    // Text only for now: computer tools that try to share a file are told the chat can't take one
+    maxSendBytes: 0,
+    sendText: async (chatId, text) => {
+      await appendChatMessage({
+        platform: "web",
+        clerkUserId: chatId,
+        chatId,
+        role: "assistant",
+        text,
+      });
+    },
+    sendFile: async (chatId, file, caption) => {
+      // Never called while maxSendBytes is 0, but a note is better than losing the reply
+      await appendChatMessage({
+        platform: "web",
+        clerkUserId: chatId,
+        chatId,
+        role: "assistant",
+        text: [`[Attached file: ${file.filename}]`, caption].filter(Boolean).join("\n"),
+      });
+    },
+    downloadAttachment: async () => {
+      throw new Error("The web chat does not support attachments yet");
+    },
+    // The client polls for the row: present means "thinking", gone means the reply is in
+    workingMessage: true,
+    setWorking: async (chatId, working) => {
+      try {
+        if (working) {
+          if (await findWorkingMessage("web", chatId)) return;
+          await saveWorkingMessage({ platform: "web", chatId, messageId: "working" });
+        } else {
+          await takeWorkingMessage("web", chatId);
+        }
+      } catch (error) {
+        // Cosmetic: a failed indicator must not fail the turn
+        log.warn("Working indicator failed", {
+          "channel.platform": "web",
           "error.name": error instanceof Error ? error.name : "unknown",
         });
       }

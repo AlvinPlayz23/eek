@@ -13,12 +13,18 @@ const calls = {
   failed: [] as string[],
 };
 let lockFree = true;
+// Acquire attempts that fail before the lock frees, to model a holder dying mid-turn
+let busyAttempts = 0;
+let acquires = 0;
 let inbox: { id: string; chatId: string; parts: unknown[] }[] = [];
 let modelReplies: Array<() => { messages: unknown[]; text: string }> = [];
 
 mock.module("../db/chat.js", {
-  exports: {
-    acquireLock: async () => lockFree,
+  namedExports: {
+    acquireLock: async () => {
+      acquires++;
+      return lockFree && acquires > busyAttempts;
+    },
     renewLock: async () => true,
     releaseLock: async () => {},
     releaseLockIfIdle: async () => inbox.length === 0,
@@ -34,6 +40,9 @@ mock.module("../db/chat.js", {
     saveTranscript: async (_c: unknown, messages: unknown[]) => void calls.saved.push(messages),
   },
 });
+mock.module("../db/profiles.js", {
+  namedExports: { loadProfile: async () => null, saveTimezone: async () => {} },
+});
 const channel = {
   platformName: "Telegram",
   maxSendBytes: 1,
@@ -48,10 +57,10 @@ const channel = {
     calls.events.push(working ? "working:on" : "working:off");
   },
 };
-mock.module("./channels.js", { exports: { CHANNELS: { telegram: channel, linq: channel }, sendChannelText: async () => {} } });
-mock.module("./model.js", { exports: { chatModel: () => ({}), modelId: () => "test-model" } });
+mock.module("./channels.js", { namedExports: { CHANNELS: { telegram: channel, linq: channel }, sendChannelText: async () => {} } });
+mock.module("./model.js", { namedExports: { chatModel: () => ({}), modelId: () => "test-model" } });
 mock.module("ai", {
-  exports: {
+  namedExports: {
     ...ai,
     generateText: async (options: { messages: unknown[] }) => {
       calls.prompts.push(structuredClone(options.messages));
@@ -65,7 +74,7 @@ mock.module("ai", {
 let started = 0;
 let polls = 0;
 mock.module("./computer-tools.js", {
-  exports: {
+  namedExports: {
     ...(await import("./computer-tools.js")),
     ensureSandbox: async () => {},
     startCommand: async () => (started++, { done: false, sessionId: "s", commandId: "c" }),
@@ -88,6 +97,8 @@ const assistant = (content: unknown, text = "") => () => ({
 beforeEach(() => {
   Object.assign(calls, { events: [], sent: [], saved: [], processed: [], prompts: [], failed: [] });
   lockFree = true;
+  busyAttempts = 0;
+  acquires = 0;
   inbox = [row("r1", "hello")];
   modelReplies = [];
   started = 0;
@@ -117,11 +128,23 @@ describe("chat-turn", () => {
     assert.deepEqual(stored[1], { role: "user", content: [{ type: "text", text: "hello" }] });
   });
 
-  test("does nothing while another run owns the conversation", async () => {
+  test("gives up as busy only after waiting out the holder", async () => {
     lockFree = false;
     const { result } = await engine.execute({ events: [event as never] });
     assert.deepEqual(result, { status: "busy" });
     assert.deepEqual(calls.sent, []);
+    // One attempt, then one per retry after each sleep
+    assert.equal(acquires, 4);
+  });
+
+  test("a lock that frees while the message waits is taken over instead of giving up", async () => {
+    // The holder died mid-turn: the first attempt fails, the stale lease expires during the sleep
+    busyAttempts = 1;
+    modelReplies = [assistant([{ type: "text", text: "Hi there" }], "Hi there")];
+    const { result } = await engine.execute({ events: [event as never] });
+    assert.deepEqual(result, { status: "done", turns: 1 });
+    assert.equal(acquires, 2);
+    assert.deepEqual(calls.sent, ["Hi there"]);
   });
 
   test("a mistaken tool call comes back to the model as an error", async () => {

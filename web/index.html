@@ -15,14 +15,14 @@
           var dark = stored
             ? stored === "dark"
             : window.matchMedia("(prefers-color-scheme: dark)").matches;
-          document.documentElement.classList.toggle("dark", dark);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
           document.documentElement.style.colorScheme = dark ? "dark" : "light";
         } catch (error) {}
       })();
     </script>
   </head>
-  <body>
-    <div id="root"></div>
+  <body class="glaze">
+    <div id="root" class="min-h-dvh bg-page text-text-1"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

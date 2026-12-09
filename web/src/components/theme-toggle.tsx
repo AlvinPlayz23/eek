@@ -1,5 +1,5 @@
-import { MoonIcon, SunIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Icon, Dark, Light } from "@/components/glaze/icon";
+import { Button } from "@/components/glaze/ui/button";
 import { setTheme, useTheme } from "@/lib/theme";
 
 export function ThemeToggle({ className }: { className?: string }) {
@@ -15,7 +15,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       title={`Switch to ${next} mode`}
       onClick={() => setTheme(next)}
     >
-      {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+      <Icon icon={theme === "dark" ? Light : Dark} />
     </Button>
   );
 }

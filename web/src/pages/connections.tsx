@@ -1,234 +1,28 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  CalendarIcon,
-  ExternalLinkIcon,
-  HardDriveIcon,
-  MailIcon,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  AlertDialog,
-  AlertDialogClose,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  InlineError,
-  PageHeader,
-  Panel,
-  SectionTitle,
-} from "@/components/ui-kit";
-import { api, errorMessage, type GmailStatus } from "@/lib/api";
+import { Icon, Calendar, Document, External, Globe, Mail } from "@/components/glaze/icon";
+import { Button } from "@/components/glaze/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@/components/glaze/ui/alert";
+import { Badge } from "@/components/glaze/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/glaze/ui/card";
+import { Dialog, DialogAction, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/glaze/ui/dialog";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/glaze/ui/item";
+import { Skeleton } from "@/components/glaze/ui/skeleton";
+import { api, errorMessage, type CalendarStatus, type GmailStatus } from "@/lib/api";
 
-const COMING_SOON = [
-  { name: "Google Calendar", icon: CalendarIcon, body: "Read your calendar and create events from chat." },
-  { name: "Google Drive", icon: HardDriveIcon, body: "Find and summarize files the agent can open." },
-] as const;
-
+type Service = "gmail" | "calendar";
 export function ConnectionsPage() {
-  const [gmail, setGmail] = useState<GmailStatus | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [connectOpen, setConnectOpen] = useState(false);
-  const [disconnectOpen, setDisconnectOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const status = await api.gmailStatus().catch(() => ({ connected: false, email: null } as GmailStatus));
-      setGmail(status);
-      setError(null);
-      const query = window.location.hash.split("?")[1] ?? "";
-      const result = new URLSearchParams(query).get("gmail");
-      if (result === "connected") setNotice("Gmail connected. You can now ask about your email in chat.");
-      if (result === "error") setNotice("Gmail connection failed. Check your connection and try again.");
-    } catch (reason) {
-      setError(errorMessage(reason));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const disconnect = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      await api.gmailDisconnect();
-      setGmail({ connected: false, email: null });
-      setDisconnectOpen(false);
-    } catch (reason) {
-      setError(errorMessage(reason));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="reveal flex flex-col gap-6">
-      <PageHeader
-        title="Connections"
-        description="External services your assistant can use on your behalf. Gmail can read and draft mail, but only sends once you confirm the draft in chat."
-      />
-
-      <InlineError message={error} />
-
-      <div className="flex flex-col gap-4">
-        <Panel className="p-5 md:p-6">
-          <SectionTitle
-            title="Connected accounts"
-            action={
-              <span
-                className={
-                  gmail?.connected
-                    ? "inline-flex items-center rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success-foreground"
-                    : "inline-flex items-center rounded-full bg-mist px-2 py-0.5 text-[11px] font-medium text-graphite"
-                }
-              >
-                {gmail?.connected ? "1 connected" : "None connected"}
-              </span>
-            }
-          />
-          <p className="mt-2 max-w-[58ch] text-[12.5px] leading-[1.55] text-graphite">
-            Connect a service once. The assistant will only touch it when you ask in chat.
-          </p>
-          {notice ? (
-            <p className="mt-3 rounded-[8px] bg-fog px-3 py-2 text-[12px] text-graphite">{notice}</p>
-          ) : null}
-
-          {loading && !gmail ? (
-            <div className="mt-4 flex flex-col gap-3">
-              <Skeleton className="h-14 rounded-[8px]" />
-            </div>
-          ) : (
-            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[12px] bg-fog px-4 py-3.5">
-              <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-mist text-graphite">
-                <MailIcon className="size-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-ink">
-                  Gmail
-                  <span
-                    className={
-                      gmail?.connected
-                        ? "rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success-foreground"
-                        : "rounded-full bg-mist px-2 py-0.5 text-[11px] font-medium text-graphite"
-                    }
-                  >
-                    {gmail?.connected ? "Connected" : "Not connected"}
-                  </span>
-                </p>
-                <p className="mt-0.5 truncate text-[12px] leading-[1.5] text-graphite">
-                  {gmail?.connected
-                    ? `Reading and drafting mail for ${gmail.email ?? "your inbox"}. Sends only after you confirm a draft in chat.`
-                    : "Let the assistant search, read and draft email from chat. It sends only after you confirm a draft."}
-                </p>
-              </div>
-              {gmail?.connected ? (
-                <Button variant="outline" size="sm" onClick={() => setDisconnectOpen(true)}>
-                  Disconnect
-                </Button>
-              ) : (
-                <Button size="sm" onClick={() => setConnectOpen(true)}>
-                  Connect Gmail
-                </Button>
-              )}
-            </div>
-          )}
-        </Panel>
-
-        <Panel className="p-5 md:p-6">
-          <SectionTitle title="Available" />
-          <p className="mt-2 max-w-[58ch] text-[12.5px] leading-[1.55] text-graphite">
-            More integrations are coming. For now the assistant can use your computer sandbox
-            and the web.
-          </p>
-          <ul className="mt-4 divide-y divide-hairline/70">
-            {COMING_SOON.map((item) => (
-              <li key={item.name} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
-                <span className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-mist text-ash">
-                  <item.icon className="size-4" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[12.5px] font-medium text-graphite">{item.name}</p>
-                  <p className="truncate text-[11.5px] text-ash">{item.body}</p>
-                </div>
-                <span className="shrink-0 rounded-full bg-mist px-2 py-0.5 text-[11px] font-medium text-graphite">
-                  Coming soon
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      </div>
-
-      <AlertDialog
-        open={connectOpen}
-        onOpenChange={(open) => {
-          if (!open) setConnectOpen(false);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Connect Gmail?</AlertDialogTitle>
-            <AlertDialogDescription>
-              You'll be taken to an external page (Composio, then Google) to sign in and approve
-              access. Your password stays with Google. The assistant can read and draft email, but
-              it can only send a draft after you explicitly confirm it in chat — and you can
-              disconnect anytime from this page. Finish there and you'll come back here.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogClose render={<Button type="button" variant="outline" />}>
-              Cancel
-            </AlertDialogClose>
-            <Button type="button" render={<a href={api.gmailConnectUrl()} />}>
-              Continue to Google
-              <ExternalLinkIcon />
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      <AlertDialog
-        open={disconnectOpen}
-        onOpenChange={(open) => {
-          if (!open) setDisconnectOpen(false);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Disconnect Gmail?</AlertDialogTitle>
-            <AlertDialogDescription>
-              The assistant stops being able to search your email, and future email questions in
-              chat will fail. You can reconnect anytime. This does not delete anything in your
-              inbox.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogClose render={<Button type="button" variant="outline" />}>
-              Keep it connected
-            </AlertDialogClose>
-            <Button
-              type="button"
-              variant="destructive"
-              loading={busy}
-              onClick={() => void disconnect()}
-            >
-              Disconnect
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
-  );
+  const [gmail,setGmail]=useState<GmailStatus|null>(null);const [calendar,setCalendar]=useState<CalendarStatus|null>(null);const [error,setError]=useState<string|null>(null);const [loading,setLoading]=useState(true);const [notice,setNotice]=useState<string|null>(null);const [confirm,setConfirm]=useState<{service:Service;action:"connect"|"disconnect"}|null>(null);const [busy,setBusy]=useState(false);
+  const load=useCallback(async()=>{setLoading(true);try{const [g,c]=await Promise.all([api.gmailStatus().catch(()=>({connected:false,email:null} as GmailStatus)),api.calendarStatus().catch(()=>({connected:false,email:null} as CalendarStatus))]);setGmail(g);setCalendar(c);setError(null);const params=new URLSearchParams(window.location.hash.split("?")[1]??"");const result=params.get("calendar")??params.get("gmail");const service=params.has("calendar")?"Google Calendar":"Gmail";if(result==="connected")setNotice(`${service} connected. You can now ask about it in chat.`);else if(result==="error")setNotice(`${service} connection failed. Check your connection and try again.`);}catch(reason){setError(errorMessage(reason));}finally{setLoading(false);}},[]);
+  useEffect(()=>{void load();},[load]);
+  const connectedCount=Number(Boolean(gmail?.connected))+Number(Boolean(calendar?.connected));
+  const label=confirm?.service==="gmail"?"Gmail":"Google Calendar";
+  const url=confirm?.service==="gmail"?api.gmailConnectUrl():api.calendarConnectUrl();
+  const act=async()=>{if(!confirm)return;if(confirm.action==="connect"){window.location.href=url;return;}setBusy(true);setError(null);try{if(confirm.service==="gmail"){await api.gmailDisconnect();setGmail({connected:false,email:null});}else{await api.calendarDisconnect();setCalendar({connected:false,email:null});}setConfirm(null);}catch(reason){setError(errorMessage(reason));throw reason;}finally{setBusy(false);}};
+  return <div className="flex flex-col gap-6">
+    <header><h1 className="type-title">Connections</h1><p className="mt-2 max-w-measure-hint type-body-sm text-text-2">External services your assistant can use on your behalf. Sends, bookings and edits wait for your confirmation in chat.</p></header>
+    {error&&<Alert status="fail"><AlertTitle>Connection action failed</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
+    <Card><CardHeader><CardTitle>Connected accounts</CardTitle><Badge variant={connectedCount?"ok":"neutral"}>{connectedCount?`${connectedCount} connected`:"None connected"}</Badge></CardHeader><CardContent className="flex flex-col gap-3"><p className="type-body-sm text-text-2">Connect a service once. The assistant will only use it when you ask in chat.</p>{notice&&<Alert status="ok"><AlertDescription>{notice}</AlertDescription></Alert>}{loading&&(!gmail||!calendar)?<><Skeleton className="h-14"/><Skeleton className="h-14"/></>:<ItemGroup>{([{service:"gmail",name:"Gmail",icon:Mail,status:gmail,description:gmail?.connected?`Reading and drafting mail for ${gmail.email??"your inbox"}. Sends wait for your confirmation.`:"Search, read, draft and tidy email from chat. Sends wait for your confirmation."},{service:"calendar",name:"Google Calendar",icon:Calendar,status:calendar,description:calendar?.connected?`Reading and booking events for ${calendar.email??"your calendar"}. Changes wait for your confirmation.`:"Read your agenda, find free time and prepare events. Changes wait for your confirmation."}] as const).map((item)=><Item key={item.service}><ItemMedia variant="icon"><Icon icon={item.icon}/></ItemMedia><ItemContent><ItemTitle>{item.name}<Badge variant={item.status?.connected?"ok":"neutral"}>{item.status?.connected?"Connected":"Not connected"}</Badge></ItemTitle><ItemDescription>{item.description}</ItemDescription></ItemContent><ItemActions><Button size="sm" variant={item.status?.connected?"secondary":"primary"} onClick={()=>setConfirm({service:item.service,action:item.status?.connected?"disconnect":"connect"})}>{item.status?.connected?"Disconnect":`Connect ${item.name}`}</Button></ItemActions></Item>)}</ItemGroup>}</CardContent></Card>
+    <Card><CardHeader><CardTitle>Available</CardTitle></CardHeader><CardContent><p className="mb-3 type-body-sm text-text-2">Google Drive is next. The assistant can already use your computer sandbox and the web.</p><ItemGroup><Item><ItemMedia variant="icon"><Icon icon={Document}/></ItemMedia><ItemContent><ItemTitle>Google Drive</ItemTitle><ItemDescription>Find and summarize files the assistant can open.</ItemDescription></ItemContent><Badge variant="neutral">Coming soon</Badge></Item><Item><ItemMedia variant="icon"><Icon icon={Globe}/></ItemMedia><ItemContent><ItemTitle>Web and computer</ItemTitle><ItemDescription>Available to Pro plans.</ItemDescription></ItemContent><Badge variant="neutral">Available</Badge></Item></ItemGroup></CardContent></Card>
+    <Dialog open={confirm!==null} onOpenChange={(open)=>{if(!open)setConfirm(null);}} role={confirm?.action==="disconnect"?"alertdialog":"dialog"}><DialogContent><DialogHeader><DialogTitle>{confirm?.action==="connect"?`Connect ${label}?`:`Disconnect ${label}?`}</DialogTitle><DialogDescription>{confirm?.action==="connect"?`You will go to an external page to approve access to ${label}. You can disconnect at any time.`:`The assistant will no longer be able to use ${label}. You can reconnect anytime.`}</DialogDescription></DialogHeader><DialogBody/>{confirm?.action==="connect"&&<div className="px-4 pb-2"><p className="type-caption text-text-2">Your password stays with Google. Any sends or changes require your confirmation in chat.</p></div>}<DialogFooter><DialogClose>{confirm?.action==="connect"?"Cancel":"Keep connected"}</DialogClose><DialogAction variant={confirm?.action==="disconnect"?"destructive":"primary"} pending={busy} onAction={act}>{confirm?.action==="connect"?<>Continue to Google <Icon icon={External}/></>:"Disconnect"}</DialogAction></DialogFooter></DialogContent></Dialog>
+  </div>;
 }

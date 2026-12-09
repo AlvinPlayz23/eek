@@ -7,7 +7,7 @@ const sent: { name: string; data: Record<string, unknown>; id?: string }[] = [];
 let sendFails = false;
 let pro = true;
 mock.module("./inngest/client.js", {
-  exports: {
+  namedExports: {
     inngest: {
       send: async (payload: { name: string; data: Record<string, unknown>; id?: string }) => {
         if (sendFails) throw new Error("inngest down");
@@ -17,7 +17,7 @@ mock.module("./inngest/client.js", {
   },
 });
 mock.module("./billing.js", {
-  exports: { hasProPlan: async () => pro, upgradeUrl: () => "https://upgrade.example" },
+  namedExports: { hasProPlan: async () => pro, upgradeUrl: () => "https://upgrade.example" },
 });
 // The welcome and working messages are sent through the Bot API; capture them instead of calling
 // Telegram. Deleting a working message is captured too
@@ -25,7 +25,7 @@ const texts: string[] = [];
 const deleted: number[] = [];
 let nextMessageId = 1;
 mock.module("./inngest/telegram-api.js", {
-  exports: {
+  namedExports: {
     sendMessage: async (_chatId: number, text: string) => {
       texts.push(text);
       return nextMessageId++;

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { SignIn } from "@/components/sign-in";
-import { Spinner } from "@/components/ui/spinner";
+import { Status } from "@/components/glaze/ui/status";
 import { BillingPage } from "@/pages/billing";
+import { ChatPage } from "@/pages/chat";
 import { ConnectionsPage } from "@/pages/connections";
 import { OverviewPage } from "@/pages/overview";
 import { RemindersPage } from "@/pages/reminders";
@@ -42,11 +43,8 @@ export function App() {
 
   if (auth.status === "loading") {
     return (
-      <div className="grid min-h-screen place-items-center bg-fog">
-        <div className="flex items-center gap-2.5 text-graphite">
-          <Spinner className="size-4 text-brand" />
-          <span className="text-[11px] uppercase tracking-[0.06em]">Loading</span>
-        </div>
+      <div className="grid min-h-dvh place-items-center bg-page">
+        <Status status="running">Loading your dashboard</Status>
       </div>
     );
   }
@@ -70,6 +68,8 @@ export function App() {
         void signOut();
       }}
     >
+      {route === "chat" ? <ChatPage /> : null}
+
       {route === "overview" ? (
         <OverviewPage
           onNewReminder={() => {

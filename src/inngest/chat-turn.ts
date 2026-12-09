@@ -26,10 +26,12 @@ import {
   type ToolResultPart,
 } from "./agent-messages.js";
 import {
+  executeCalendarTool,
   executeComputerTool,
   executeGmailTool,
   executeReminderTool,
   executeWebTool,
+  isCalendarTool,
   isComputerTool,
   isGmailTool,
   isReminderTool,
@@ -48,6 +50,7 @@ import {
   pollCommand,
   startCommand,
 } from "./computer-tools.js";
+import { calendarToolsInstructions } from "./calendar-tools.js";
 import { chatMessageReceived } from "./events.js";
 import { reportFailure } from "./failure.js";
 import { chatModel, modelId } from "./model.js";
@@ -69,6 +72,11 @@ const MAX_STEPS_PER_RUN = 400;
 const MODEL_TIMEOUT_MS = 120_000;
 // How often a running command is checked on. Sleeping holds no worker and no function invocation
 const COMMAND_POLL_SECONDS = 30;
+// A message that finds the conversation busy waits out the holder instead of leaving its answer to
+// the sweeper: a deploy cancels the holding run without running onFailure, so its lock sits stale
+// until it expires. Three sleeps of five minutes cover the fifteen-minute lease a killed run left
+const BUSY_RETRY_SLEEP = "5m";
+const BUSY_RETRIES = 3;
 
 const ERROR_REPLY = "Sorry, something went wrong. Please try again.";
 const UNFINISHED_REPLY = "Sorry, I couldn't finish that. Please try again.";
@@ -164,6 +172,15 @@ const runTool = async (
               turnId: context.turnId,
             });
           }
+          if (isCalendarTool(call.toolName)) {
+            return await executeCalendarTool(call.toolName, call.input, {
+              clerkUserId: context.clerkUserId,
+              toolCallId: call.toolCallId,
+              platform: context.platform,
+              chatId: context.chatId,
+              turnId: context.turnId,
+            });
+          }
           if (isComputerTool(call.toolName)) {
             return await executeComputerTool(call.toolName as never, call.input, {
               sandboxName: context.sandboxName,
@@ -205,6 +222,7 @@ const systemPrompt = (platformName: string, timezone: string | null) => {
       : "The user's timezone is not set. Ask which city or timezone they are in before scheduling a reminder, then call setTimezone.",
     reminderToolsInstructions,
     gmailToolsInstructions,
+    calendarToolsInstructions,
     webToolsInstructions,
     computerToolsInstructions,
   ].join("\n\n");
@@ -387,9 +405,14 @@ export const chatTurn = inngest.createFunction(
       },
     }) as Step;
 
-    // One turn at a time per conversation. A message that finds the conversation busy ends here: it
-    // is already in the inbox, and the running turn picks it up
-    const acquired = await step.run("acquire-lock", () => acquireLock(conversation, runId));
+    // One turn at a time per conversation. A message that finds the conversation busy sleeps and
+    // tries the lock again: the running turn usually picks the message up long before the last
+    // attempt, and a stale lock left by a killed run expires while this one waits
+    let acquired = await step.run("acquire-lock", () => acquireLock(conversation, runId));
+    for (let attempt = 0; !acquired && attempt < BUSY_RETRIES; attempt++) {
+      await step.sleep(`busy-wait-${attempt}`, BUSY_RETRY_SLEEP);
+      acquired = await step.run(`acquire-lock-${attempt + 1}`, () => acquireLock(conversation, runId));
+    }
     if (!acquired) return { status: "busy" as const };
 
     let history = (await step.run("load-transcript", () =>

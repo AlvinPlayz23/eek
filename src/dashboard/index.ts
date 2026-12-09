@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import { api } from "./api.js";
 import { auth } from "./auth.js";
+import { calendar } from "./calendar.js";
+import { chat } from "./chat.js";
 import { gmail } from "./gmail.js";
 
 // The web dashboard's API, mounted at /api/dashboard. Sign-in is the first-party device flow, so
@@ -9,7 +11,9 @@ import { gmail } from "./gmail.js";
 const dashboard = new Hono();
 
 dashboard.route("/auth", auth);
+dashboard.route("/chat", chat);
 dashboard.route("/gmail", gmail);
+dashboard.route("/calendar", calendar);
 dashboard.route("/", api);
 
 export { dashboard };

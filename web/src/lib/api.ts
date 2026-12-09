@@ -1,7 +1,7 @@
 // The dashboard's typed view of the Hono API in src/dashboard. Everything is same-origin and
 // authenticated with the app's own signed cookie, so the browser never handles a Clerk token.
 
-export type Platform = "telegram" | "linq";
+export type Platform = "telegram" | "linq" | "web";
 
 export type ReminderStatus = "pending" | "paused" | "sent" | "canceled" | "failed";
 
@@ -79,6 +79,30 @@ export type SettingsResponse = {
 
 export type Billing = { pro: boolean | null; portalUrl: string };
 
+export type ChatRole = "user" | "assistant";
+
+export type ChatMessage = {
+  id: string;
+  seq: number;
+  role: ChatRole;
+  text: string;
+  at: string;
+  // The id the browser gave a message it sent; null for the assistant's messages
+  clientId: string | null;
+};
+
+export type ChatBootstrap = {
+  pro: boolean | null;
+  portalUrl: string;
+  email: string | null;
+};
+
+export type ChatSync = {
+  messages: ChatMessage[];
+  working: boolean;
+  latest: number;
+};
+
 export type DeviceStart = {
   userCode: string;
   verificationUri: string;
@@ -106,6 +130,8 @@ export type UpdateReminderInput = {
 };
 
 export type GmailStatus = { connected: boolean; email: string | null };
+
+export type CalendarStatus = { connected: boolean; email: string | null };
 
 export class ApiError extends Error {
   readonly status: number;
@@ -147,6 +173,18 @@ export const api = {
   overview: () => request<Overview>("/overview"),
   billing: () => request<Billing>("/billing"),
 
+  chatBootstrap: () => request<ChatBootstrap>("/chat/bootstrap"),
+  chatSync: (after: number) => request<ChatSync>(`/chat/sync?after=${after}`),
+  chatHistory: (before?: number) =>
+    request<{ messages: ChatMessage[] }>(
+      `/chat/history${before === undefined ? "" : `?before=${before}`}`
+    ),
+  sendChatMessage: (text: string, clientId: string) =>
+    request<{ message: ChatMessage | null }>("/chat/messages", {
+      method: "POST",
+      body: JSON.stringify({ text, clientId }),
+    }),
+
   reminders: (tab: string) => request<RemindersResponse>(`/reminders?tab=${tab}`),
   createReminder: (input: CreateReminderInput) =>
     request<{ reminder: Reminder }>("/reminders", {
@@ -176,6 +214,9 @@ export const api = {
   gmailStatus: () => request<GmailStatus>("/gmail/status"),
   gmailDisconnect: () => request<{ ok: true }>("/gmail/disconnect", { method: "POST" }),
   gmailConnectUrl: () => `${BASE}/gmail/connect`,
+  calendarStatus: () => request<CalendarStatus>("/calendar/status"),
+  calendarDisconnect: () => request<{ ok: true }>("/calendar/disconnect", { method: "POST" }),
+  calendarConnectUrl: () => `${BASE}/calendar/connect`,
   deleteData: () =>
     request<{ ok: true }>("/settings/delete", {
       method: "POST",

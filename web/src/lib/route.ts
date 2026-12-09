@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export const ROUTES = ["overview", "reminders", "connections", "billing", "settings"] as const;
+export const ROUTES = ["chat", "overview", "reminders", "connections", "billing", "settings"] as const;
 
 export type Route = (typeof ROUTES)[number];
 

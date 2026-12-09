@@ -15,7 +15,7 @@ export function currentTheme(): Theme {
 }
 
 export function applyTheme(theme: Theme) {
-  document.documentElement.classList.toggle("dark", theme === "dark");
+  document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
   document.documentElement.style.colorScheme = theme;
 }
 

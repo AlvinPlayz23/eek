@@ -1,4 +1,10 @@
 import type { Tool } from "ai";
+import {
+  executeCalendarTool,
+  calendarToolSchemas,
+  isCalendarTool,
+  type CalendarContext,
+} from "./calendar-tools.js";
 import { executeComputerTool, computerToolSchemas, isComputerTool, ToolInputError, type ToolOutput, type ComputerContext } from "./computer-tools.js";
 import {
   executeGmailTool,
@@ -29,13 +35,22 @@ export const modelTools = {
   ...computerToolSchemas,
   ...reminderToolSchemas,
   ...gmailToolSchemas,
+  ...calendarToolSchemas,
 };
 
 export const isWebTool = (name: string): name is keyof typeof webTools =>
   Object.hasOwn(webTools, name);
 
-export { isComputerTool, isReminderTool, isGmailTool, executeReminderTool, executeGmailTool };
-export type { ReminderContext, GmailContext };
+export {
+  isComputerTool,
+  isReminderTool,
+  isGmailTool,
+  isCalendarTool,
+  executeReminderTool,
+  executeGmailTool,
+  executeCalendarTool,
+};
+export type { ReminderContext, GmailContext, CalendarContext };
 
 const isAsyncIterable = (value: unknown): value is AsyncIterable<unknown> =>
   typeof value === "object" && value !== null && Symbol.asyncIterator in value;

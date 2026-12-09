@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What comes next — roadmap notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#FBFBFA;
+    --surface:#FFFFFF;
+    --panel:#F3F2EF;
+    --line:#EAEAEA;
+    --ink:#111111;
+    --body:#3E403C;
+    --muted:#787774;
+    --faint:#A3A19D;
+    --blue-bg:#E1F3FE;  --blue-ink:#1F6C9F;
+    --green-bg:#EDF3EC; --green-ink:#346538;
+    --yellow-bg:#FBF3DB;--yellow-ink:#956400;
+    --red-bg:#FDEBEC;   --red-ink:#9F2F2D;
+    --mono:'JetBrains Mono','SF Mono',ui-monospace,Consolas,monospace;
+    --sans:'Helvetica Neue','Segoe UI',system-ui,Arial,sans-serif;
+    --serif:'Instrument Serif','Newsreader',Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--body);
+    font-family:var(--sans);font-size:16px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  ::selection{background:var(--yellow-bg)}
+  .ambient{
+    position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(720px 460px at 82% -6%, rgba(217,196,166,.10) 0%, rgba(217,196,166,0) 62%);
+  }
+  .wrap{max-width:864px;margin:0 auto;padding:0 28px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:118px 0 0}
+  .eyebrow{
+    display:flex;align-items:center;gap:10px;margin:0;
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--yellow-bg);border:1px solid #E6D9BA}
+  .hero h1{
+    margin:22px 0 0;
+    font-family:var(--serif);font-weight:400;
+    font-size:clamp(46px,7.5vw,80px);line-height:1.02;letter-spacing:-.025em;
+    color:var(--ink);
+  }
+  .hero h1 em{font-style:italic}
+  .hero .sub{margin:26px 0 0;max-width:56ch;font-size:17px;line-height:1.68;color:var(--muted)}
+  .hero .sub strong{color:var(--ink);font-weight:500}
+
+  /* ---------- index ---------- */
+  .index{margin-top:64px;border-top:1px solid var(--line)}
+  .index a{
+    display:grid;grid-template-columns:44px 1fr 20px;align-items:baseline;
+    padding:13px 0;border-bottom:1px solid var(--line);
+    text-decoration:none;color:var(--body);
+  }
+  .index a:last-child{border-bottom:0}
+  .index .no{font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .index .name{font-size:14px;letter-spacing:-.01em;color:var(--ink);transition:color .2s}
+  .index .go{font-family:var(--mono);font-size:12px;color:var(--faint);transition:color .2s}
+  .index a:hover .go{color:var(--ink)}
+  .index a:hover .name{color:var(--muted)}
+
+  /* ---------- sections ---------- */
+  section{margin-top:110px}
+  .sec-head{display:grid;grid-template-columns:64px 1fr;align-items:start;gap:6px}
+  .num{
+    margin-top:6px;width:32px;height:32px;border-radius:50%;
+    border:1px solid var(--line);background:var(--surface);
+    display:grid;place-items:center;
+    font-family:var(--mono);font-size:11px;color:var(--muted);
+  }
+  h2{
+    margin:0;font-family:var(--serif);font-weight:400;
+    font-size:clamp(30px,4.4vw,40px);line-height:1.08;letter-spacing:-.02em;color:var(--ink);
+  }
+  .standfirst{margin:12px 0 0;max-width:62ch;font-size:14.5px;line-height:1.65;color:var(--muted)}
+
+  /* cards */
+  .grid{margin-top:30px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+    padding:24px 24px 22px;display:flex;flex-direction:column;
+    transition:box-shadow .2s,border-color .2s;
+  }
+  .card:hover{box-shadow:0 2px 8px rgba(0,0,0,.045);border-color:#E2E2DF}
+  .card.wide{grid-column:span 2}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .tag{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
+    padding:3px 9px;border-radius:9999px;background:var(--panel);color:var(--muted);
+  }
+  .tag.blue{background:var(--blue-bg);color:var(--blue-ink)}
+  .tag.green{background:var(--green-bg);color:var(--green-ink)}
+  .tag.yellow{background:var(--yellow-bg);color:var(--yellow-ink)}
+  .card h3{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+  .card p{margin:8px 0 0;font-size:13.5px;line-height:1.62;color:var(--muted)}
+  .ex{
+    margin-top:auto;padding-top:16px;
+    font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--faint);
+  }
+
+  /* state of play */
+  .state{margin-top:26px;border-top:1px solid var(--line)}
+  .state div{
+    display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:baseline;
+    padding:14px 0;border-bottom:1px solid var(--line);
+  }
+  .state dt{margin:0;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  .state dd{margin:0;font-size:14px;line-height:1.6;color:var(--body)}
+  .state dd b{font-weight:600;color:var(--ink)}
+
+  /* order */
+  .order{margin-top:26px;border-top:1px solid var(--line)}
+  .order div{
+    display:grid;grid-template-columns:110px 1fr;gap:22px;align-items:baseline;
+    padding:20px 0;border-bottom:1px solid var(--line);
+  }
+  .order .s{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .order .s b{display:block;color:var(--ink);font-weight:500}
+  .order h3{margin:0;font-size:15.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+  .order p{margin:5px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:60ch}
+
+  /* footer */
+  footer{margin:120px 0 64px;border-top:1px solid var(--line);padding-top:22px}
+  footer p{margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--faint)}
+  footer .fine{margin-top:6px}
+
+  /* motion */
+  .reveal{opacity:0;transform:translateY(14px);
+    transition:opacity .7s cubic-bezier(.16,1,.3,1) var(--d,0ms),
+               transform .7s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none;transition:none}
+  }
+
+  @media (max-width:720px){
+    .hero{padding-top:84px}
+    .grid{grid-template-columns:1fr}
+    .card.wide{grid-column:auto}
+    .sec-head{grid-template-columns:1fr}
+    .num{margin-top:0}
+    .state div{grid-template-columns:1fr;gap:6px}
+    .order div{grid-template-columns:1fr;gap:8px}
+    section{margin-top:88px}
+  }
+</style>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+<div class="ambient"></div>
+
+<main class="wrap">
+
+  <!-- hero -->
+  <header class="hero">
+    <p class="eyebrow reveal"><i></i>Roadmap notes · November 2026</p>
+    <h1 class="reveal">What comes <em>next.</em></h1>
+    <p class="sub reveal">
+      The assistant already answers on Telegram with web search, a private Linux sandbox,
+      Gmail and recurring reminders. <strong>Six directions from here</strong> — most of them
+      reuse machinery that ships today.
+    </p>
+
+    <nav class="index reveal">
+      <a href="#s1"><span class="no">01</span><span class="name">Finish what was promised</span><span class="go">&rarr;</span></a>
+      <a href="#s2"><span class="no">02</span><span class="name">Make reminders the hero</span><span class="go">&rarr;</span></a>
+      <a href="#s3"><span class="no">03</span><span class="name">More tools through Composio</span><span class="go">&rarr;</span></a>
+      <a href="#s4"><span class="no">04</span><span class="name">Feel like a real assistant</span><span class="go">&rarr;</span></a>
+      <a href="#s5"><span class="no">05</span><span class="name">New channels</span><span class="go">&rarr;</span></a>
+      <a href="#s6"><span class="no">06</span><span class="name">Business</span><span class="go">&rarr;</span></a>
+    </nav>
+  </header>
+
+  <!-- today -->
+  <section id="today" aria-labelledby="today-h">
+    <div class="sec-head">
+      <div class="num reveal">&mdash;</div>
+      <div>
+        <h2 id="today-h" class="reveal">Where you are today.</h2>
+        <p class="standfirst reveal">
+          A short inventory of what already works, because everything below is built on it.
+        </p>
+      </div>
+    </div>
+
+    <dl class="state reveal">
+      <div><dt>Channels</dt><dd><b>Telegram, live.</b> The same code carries iMessage through Linq, switched off behind one variable.</dd></div>
+      <div><dt>The agent</dt><dd>Live web search plus a catalog of data sources, and a private Linux sandbox with bash, files and a desktop. Every model and tool call is a durable Inngest step.</dd></div>
+      <div><dt>Gmail</dt><dd>Search, read and label. <b>Draft, then send — only after you confirm in chat.</b> Email content is treated as untrusted.</dd></div>
+      <div><dt>Reminders</dt><dd>One-off and repeating, on the minute, scheduled in your timezone, delivered even after the chat is over. An hourly sweep catches anything lost.</dd></div>
+      <div><dt>Dashboard</dt><dd>Overview, reminders, connections, billing and settings — the same Clerk account as chat.</dd></div>
+    </dl>
+  </section>
+
+  <!-- 01 -->
+  <section id="s1" aria-labelledby="h1">
+    <div class="sec-head">
+      <div class="num reveal">01</div>
+      <div>
+        <h2 id="h1" class="reveal">Finish what was promised.</h2>
+        <p class="standfirst reveal">
+          The Connections page already lists Calendar and Drive as coming soon. Both ride the
+          Gmail pattern: a connected account, a handful of tools, writes gated behind a confirm.
+        </p>
+      </div>
+    </div>
+    <div class="grid reveal">
+      <article class="card">
+        <div class="tags"><span class="tag blue">Composio</span></div>
+        <h3>Calendar</h3>
+        <p>Read the agenda, search events, create and cancel. Writes follow the draft rule — nothing is booked until you confirm it in chat.</p>
+        <div class="ex">&mdash; &ldquo;What&rsquo;s my Friday? Lunch with Sam at noon.&rdquo;</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag blue">Composio</span></div>
+        <h3>Drive</h3>
+        <p>Search files, open documents and summarize. Pull numbers straight out of sheets for the agent to work on.</p>
+        <div class="ex">&mdash; &ldquo;Find the rental agreement and explain clause three.&rdquo;</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag">Gmail</span></div>
+        <h3>The busywork</h3>
+        <p>Unsubscribe, label, archive — inbox housekeeping without opening a browser.</p>
+        <div class="ex">&mdash; &ldquo;Clean up everything from this newsletter.&rdquo;</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag">Gmail</span></div>
+        <h3>The reading</h3>
+        <p>Pull totals, dates and RSVPs out of mail before anyone asks. Invoices, flight confirmations, calendar invites.</p>
+        <div class="ex">&mdash; &ldquo;Three unread invoices, one flight Thursday, two invites this week.&rdquo;</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2" aria-labelledby="h2a">
+    <div class="sec-head">
+      <div class="num reveal">02</div>
+      <div>
+        <h2 id="h2a" class="reveal">Make reminders the hero.</h2>
+        <p class="standfirst reveal">
+          Delivery is solved: delayed events, repeating rules, an hourly fallback. The next move
+          is giving a reminder something to do.
+        </p>
+      </div>
+    </div>
+    <div class="grid reveal">
+      <article class="card wide">
+        <div class="tags"><span class="tag yellow">Inngest cron</span></div>
+        <h3>Watchers</h3>
+        <p>A reminder that checks instead of pings. Watch a price, a flight, a product, a repo release — a scheduled sweep runs the web tools, and the user hears nothing until something changed.</p>
+        <div class="ex">&mdash; &ldquo;Tell me when this flight drops under $600.&rdquo;</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag green">Reuses web search</span></div>
+        <h3>Follow-ups</h3>
+        <p>A reminder that hands off to the agent when it fires: check prices, compare options, then report back.</p>
+        <div class="ex">&mdash; &ldquo;Remind me to book the ticket.&rdquo;</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag">Dashboard</span></div>
+        <h3>Small dashboard wins</h3>
+        <p>Snooze buttons, one-tap templates, and natural language creation on the web page.</p>
+        <div class="ex">&mdash; pay rent &middot; daily standup &middot; team sync</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3" aria-labelledby="h3">
+    <div class="sec-head">
+      <div class="num reveal">03</div>
+      <div>
+        <h2 id="h3" class="reveal">More tools through Composio.</h2>
+        <p class="standfirst reveal">
+          Every tool is the Gmail shape again: a connected account, four or five actions,
+          no new auth code. Pick three or four.
+        </p>
+      </div>
+    </div>
+    <div class="grid reveal">
+      <article class="card">
+        <div class="tags"><span class="tag blue">Composio</span></div>
+        <h3>Task apps</h3>
+        <p>Notion, Todoist, Linear — the agent reads and adds, same confirm rule as email drafts.</p>
+        <div class="ex">&mdash; &ldquo;Add this to my Notion. What am I working on?&rdquo;</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag blue">Composio</span></div>
+        <h3>GitHub</h3>
+        <p>PRs waiting on review, releases worth watching, runs worth a look.</p>
+        <div class="ex">&mdash; &ldquo;Anything waiting on my review?&rdquo;</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag blue">Composio</span></div>
+        <h3>Daily apps</h3>
+        <p>Spotify and Strava in the same chat — playlists, runs, streaks.</p>
+        <div class="ex">&mdash; &ldquo;My last run. Keep the playlist going.&rdquo;</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag yellow">Inngest cron</span></div>
+        <h3>Scheduled computer work</h3>
+        <p>The sandbox already runs long jobs in the background between sleeps. Add a cron trigger to start them on a schedule.</p>
+        <div class="ex">&mdash; &ldquo;Every Monday, pull my invoices and build a spreadsheet.&rdquo;</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4" aria-labelledby="h4">
+    <div class="sec-head">
+      <div class="num reveal">04</div>
+      <div>
+        <h2 id="h4" class="reveal">Feel like a real assistant.</h2>
+        <p class="standfirst reveal">
+          The gap to close is presence: hear the user, remember them, and speak first.
+        </p>
+      </div>
+    </div>
+    <div class="grid reveal">
+      <article class="card">
+        <div class="tags"><span class="tag">Speech to text</span></div>
+        <h3>Voice notes</h3>
+        <p>Telegram voice messages in, transcribed before the agent ever sees them. Voice replies for reminders too.</p>
+        <div class="ex">&mdash; the voice note you just sent, as text the agent can act on</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag">Postgres</span></div>
+        <h3>Memory</h3>
+        <p>A memory table next to the per-platform transcript: name, timezone, preferences, people, how you like your email written. Facts are extracted in the background.</p>
+        <div class="ex">&mdash; carried across Telegram today, iMessage later</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag yellow">Inngest cron</span></div>
+        <h3>Briefings</h3>
+        <p>A morning brief and an evening inbox pass: calendar, mail that matters, weather, today&rsquo;s reminders. One cron function, delivered to the chat already saved.</p>
+        <div class="ex">&mdash; &ldquo;Good morning. Today: 3 items, 2 deadlines, light rain.&rdquo;</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag">Telegram</span></div>
+        <h3>Commands and buttons</h3>
+        <p>Slash commands plus inline keys instead of typing back.</p>
+        <div class="ex">&mdash; /remind &middot; /email &middot; /brief &middot; Snooze 1h &middot; Send draft?</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5" aria-labelledby="h5">
+    <div class="sec-head">
+      <div class="num reveal">05</div>
+      <div>
+        <h2 id="h5" class="reveal">New channels.</h2>
+        <p class="standfirst reveal">
+          Telegram is one door. Three more are close — two are already built, one is a contract away.
+        </p>
+      </div>
+    </div>
+    <div class="grid reveal">
+      <article class="card">
+        <div class="tags"><span class="tag green">Reuses chat-turn</span></div>
+        <h3>Web chat</h3>
+        <p>A streaming chat inside the dashboard, same agent turn underneath. No phone needed — good for demos and for day one.</p>
+        <div class="ex">&mdash; the same assistant, in a browser tab</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag">LINQ_ENABLED</span></div>
+        <h3>iMessage</h3>
+        <p>The Linq integration exists and answers 404 while it is off. Turning it back on is configuration, not engineering.</p>
+        <div class="ex">&mdash; the cheapest new channel</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag">New webhook</span></div>
+        <h3>WhatsApp</h3>
+        <p>Business API drops into the same channel gate and inbox shape as Telegram.</p>
+        <div class="ex">&mdash; the platform people actually open</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag">Dashboard</span></div>
+        <h3>A file library</h3>
+        <p>The sandbox home directory, browsable from the dashboard with shareable links.</p>
+        <div class="ex">&mdash; agreement-signed.pdf, ready to share</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6" aria-labelledby="h6">
+    <div class="sec-head">
+      <div class="num reveal">06</div>
+      <div>
+        <h2 id="h6" class="reveal">Business.</h2>
+        <p class="standfirst reveal">
+          The product only earns if people stay. The retention features are already half built.
+        </p>
+      </div>
+    </div>
+    <div class="grid reveal">
+      <article class="card wide">
+        <div class="tags"><span class="tag green">Logged already</span></div>
+        <h3>Usage and cost</h3>
+        <p>Tokens, tool calls and sandbox minutes are recorded on every turn. They are shown nowhere. A single page turns logs into trust — and into pricing data.</p>
+        <div class="ex">&mdash; 12.4k tokens &middot; 6 tool calls &middot; 4 sandbox minutes</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag">Clerk billing</span></div>
+        <h3>Plans</h3>
+        <p>A free tier with limits, a trial long enough for a reminder to hook someone, referral keys.</p>
+        <div class="ex">&mdash; free &middot; trial &middot; referrals</div>
+      </article>
+      <article class="card">
+        <div class="tags"><span class="tag">Settings</span></div>
+        <h3>Export</h3>
+        <p>Reminders and transcripts as JSON or Markdown. Deletion already exists; download is the missing half.</p>
+        <div class="ex">&mdash; reminders.json &middot; transcripts.md</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- order -->
+  <section id="order" aria-labelledby="ho">
+    <div class="sec-head">
+      <div class="num reveal">&mdash;</div>
+      <div>
+        <h2 id="ho" class="reveal">The order.</h2>
+        <p class="standfirst reveal">
+          Four sprints. Each lands a visible change without touching the architecture.
+        </p>
+      </div>
+    </div>
+
+    <div class="order reveal">
+      <div>
+        <div class="s">Sprint<b>01</b></div>
+        <div><h3>Calendar, and the morning briefing.</h3>
+        <p>New tools ride the Gmail pattern; the briefing rides reminder delivery. Both reuse machinery that exists.</p></div>
+      </div>
+      <div>
+        <div class="s">Sprint<b>02</b></div>
+        <div><h3>Voice notes, memory, and /brief.</h3>
+        <p>Presence: hear the user, remember them, speak first.</p></div>
+      </div>
+      <div>
+        <div class="s">Sprint<b>03</b></div>
+        <div><h3>Three Composio tools, and watchers.</h3>
+        <p>Task apps, GitHub, one daily-life app. Watchers turn a reminder into a service.</p></div>
+      </div>
+      <div>
+        <div class="s">Sprint<b>04</b></div>
+        <div><h3>Web chat, then WhatsApp or iMessage.</h3>
+        <p>A channel that needs no phone for demos, and the two channels people already open.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Roadmap notes · personal assistant · November 2026</p>
+    <p class="fine">Everything above reuses what already ships.</p>
+  </footer>
+
+</main>
+
+<script>
+  // stagger children of grids and lists
+  document.querySelectorAll('.grid, .order').forEach((group) => {
+    [...group.children].forEach((child, i) => {
+      child.style.setProperty('--d', `${i * 70}ms`);
+      child.classList.add('reveal');
+    });
+  });
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+  );
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>

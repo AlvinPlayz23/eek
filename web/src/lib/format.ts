@@ -1,7 +1,7 @@
 import type { Platform, Reminder } from "@/lib/api";
 
 export const platformName = (platform: Platform) =>
-  platform === "telegram" ? "Telegram" : "iMessage";
+  platform === "telegram" ? "Telegram" : platform === "linq" ? "iMessage" : "Web app";
 
 export const statusLabel = (reminder: Reminder) => {
   switch (reminder.status) {
@@ -165,8 +165,10 @@ export const defaultWhen = (timeZone: string) =>
 export const weekdayOf = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
 
 // A channel handle is the user's own phone number or email: show enough to recognise it, not
-// enough to copy from a shoulder-surfed screen
+// enough to copy from a shoulder-surfed screen. The web channel's "handle" is the Clerk id, which
+// the user has never seen
 export const maskHandle = (handle: string, platform: Platform) => {
+  if (platform === "web") return "Signed in on the web";
   if (handle.includes("@")) {
     const [local, domain] = handle.split("@");
     const name = local?.length && local.length > 2 ? `${local.slice(0, 2)}•••` : "•••";

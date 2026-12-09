@@ -1,5 +1,7 @@
 import { deleteOldProcessed, strandedConversations } from "../db/chat.js";
+import { pruneExpiredPendingCalendarActions } from "../db/pending-calendar-actions.js";
 import { pruneExpiredPendingSends } from "../db/pending-sends.js";
+import { pruneExpiredPendingSweeps } from "../db/pending-sweeps.js";
 import { log } from "../log.js";
 import { isPlatformEnabled } from "../platforms.js";
 import { inngest } from "./client.js";
@@ -31,6 +33,10 @@ export const sweepInbox = inngest.createFunction(
     await step.run("delete-processed", () => deleteOldProcessed(24));
     // Drafts waiting for confirmation that were never sent: the row is useless once it expires
     await step.run("prune-pending-sends", () => pruneExpiredPendingSends());
+    // Sweep plans waiting for confirmation expire too, so a stale plan can't be run later
+    await step.run("prune-pending-sweeps", () => pruneExpiredPendingSweeps());
+    // Calendar changes waiting for confirmation expire on the same schedule
+    await step.run("prune-pending-calendar-actions", () => pruneExpiredPendingCalendarActions());
     return { restarted: stranded.length };
   }
 );

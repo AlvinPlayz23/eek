@@ -7,10 +7,10 @@ let linked = false;
 let tokenReplies: Array<Record<string, unknown>> = [];
 
 mock.module("../db/channel-links.js", {
-  exports: { findChannelLink: async () => (linked ? { clerkUserId: "clerk_1" } : undefined) },
+  namedExports: { findChannelLink: async () => (linked ? { clerkUserId: "clerk_1" } : undefined) },
 });
 mock.module("../db/index.js", {
-  exports: {
+  namedExports: {
     db: {
       insert: () => ({
         values: (v: unknown) => ({ onConflictDoNothing: async () => (inserted.push(v), (linked = true)) }),
@@ -19,7 +19,7 @@ mock.module("../db/index.js", {
   },
 });
 mock.module("./channels.js", {
-  exports: { sendChannelText: async (_p: string, _c: string, text: string) => void texts.push(text) },
+  namedExports: { sendChannelText: async (_p: string, _c: string, text: string) => void texts.push(text) },
 });
 
 process.env.CLERK_OAUTH_ISSUER = "https://clerk.example";
